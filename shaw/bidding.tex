@@ -1,0 +1,147 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[pdfpagemode=UseNone,pdfstartview=FitH,colorlinks=true,linkcolor=blue]{hyperref}
+\usepackage[all]{hypcap}
+\newcommand{\avg}[1]{\left \langle #1 \right \rangle}
+\author{Daniel Sank}
+\date{2025 July 4}
+\title{Silent Auction Bid Versus Number of Bidders}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+
+\section{Question}
+Suppose there's a silent auction for a product.
+We expect ten bidders aside from ourself, and we have a value that we intend to bid.
+Then, just before the auction, we find out that there will instead by twenty bidders aside from ourself.
+Should our bid go up or down?
+
+\section{Model}
+
+We assume that our goal is to maximize expected earnings.
+If every bidder including ourself acted with the same information and strategy, then we'd all bid the same value and every auction would be a tie.
+Therefore, it's important to consider the fact that the adversaries' bidding strategy and our own perception of the value of the product must be represented by two separate probability distributions.
+
+For a given bid $B$ and our own perceived distribution $P_V$ of the value $V$ of the product, the probability density that we earn amount $E$ is
+\begin{align}
+  P_E(E)
+  =& P_V(E + B) \left( \int_{-\infty}^B dx \, P_A(x) \right)^N \nonumber \\
+  &+ \delta(E) \left( 1 - \left( \int_{-\infty}^B dx \, P_A(x) \right)^N \right)
+\end{align}
+where $P_A$ is the probability density of an adversary's bids and we assume that each adversary acts identically.
+The first term corresponds to winning the auction and is comprised of two factors.
+The first factor of the first term is the probability that the value of the product is $V = E + B$, i.e. our earnings are equal to the value of the product less our bid.
+The second factor of the first term is the probability that our bid $B$ exceeds the bids of all adversaries, i.e. it is the probability that we win the auction.
+The second term corresponds to losing the auction and is again comprised of two factors.
+The first factor of the second term sets the amount we earn to zero, because we lost the auction.
+The second factor of the second term is the probability that we lose the auction.
+
+The expected earning is
+\begin{align}
+  \avg{E}
+  =& \int_{-\infty}^\infty dE \, P_E(E) E \nonumber \\
+  =& \int_{-\infty}^\infty dE \, E P_V(E + B) \left( \int_{-\infty}^B dx \, P_A(x) \right)^N
+  \, .
+\end{align}
+
+\section{Solution}
+
+The question is answered by evaluating $d\avg{E}/dN$.
+\begin{align}
+ \frac{d\avg{E}}{dN}
+  =& \int_{-\infty}^\infty dE \, E P_V(E + B) \ln \left( \int_{-\infty}^B dx \, P_A(x) \right)
+    \left( \int_{-\infty}^B dx \, P_A(x) \right)^N
+  \, .
+\end{align}
+Everything inside the integral is positive except for the log factor which is negative.
+Therefore, the integral is negative.
+Appealing to the relation $V = E + B$, we argue that for fixed $V$, if $\avg{E}$ decreases, then $B$ must increase.
+\textbf{Therefore, if the number of bidders goes from ten to twenty, then our bid should increase.}
+That's perhaps not such a surprising result.
+If there are zero adversaries, then we should bid as close to zero as possible.
+If there's only one adversary, then it's intuitive that we should bid more than zero, but that we don't need to bid particularly aggressively to have a reasonable chance to win.
+In the limit of many adversaries, it's intuitive that only higher bids can win, so it makes sense that the optimal bid increases as the number of adversaries increases.
+
+\section{Optimal bid}
+
+It is remarkable that we were able to determine that $B$ must increase if $N$ increases, without even writing an expression for the value of $B$ that maximizes $\avg{E}$.
+But I want to know what $B$ does in fact maximize $\avg{E}$, so let's compute it:
+\begin{align}
+  \avg{E}
+  =& \int_{-\infty}^\infty dE \, E P_V(E + B) \left( \int_{-\infty}^B dx \, P_A(x) \right)^N
+    \\
+  & \text{change variables} \nonumber \\
+  =& \int_{-\infty}^\infty dV \, (V - B) P_V(V) \left( \int_{-\infty}^B dx \, P_A(x) \right)^N
+    \\
+  \frac{d\avg{E}}{dB}
+  =& \int_{-\infty}^\infty dV \, P_V(V) \nonumber \\
+  &\left(
+      (V - B) N P_A(B) \left( \int_{-\infty}^B dx \, P_A(x) \right)^{N - 1} - \left( \int_{-\infty}^B dx \, P_A(x) \right)^N
+  \right)
+  \\
+  0
+  =& \int_{-\infty}^\infty dV \, P_V(V) \nonumber \\
+  &\left(
+      (V - B^*) N P_A(B^*) \left( \int_{-\infty}^{B^*} dx \, P_A(x) \right)^{N - 1} - \left( \int_{-\infty}^{B^*} dx \, P_A(x) \right)^N
+    \right) \\
+  0
+  =& (\avg{V} - B^*) N P_A(B^*) \left( \int_{-\infty}^{B^*} dx \, P_A(x) \right)^{N - 1} - \left( \int_{-\infty}^{B^*} dx \, P_A(x) \right)^N
+\end{align}
+where $B^*$ is the optimal bid.
+So then
+\begin{equation}
+  (\avg{V} - B^*) N P_A(B^*) = \int_{-\infty}^{B^*} dx \, P_A(x) \, .
+  \label{eq:equation}
+\end{equation}
+I don't know how to solve this equation analytically, but it's easy to see what happens as $N$ increases.
+The right hand side of the equation is just the CDF of the adversaries' bidding strategy, which is monotonically increasing as a function of $B^*$.
+The left hand side goes from positive when $B^* < \avg{V}$ to negative when $B^* > \avg{V}$, and the slope of the curve as it crosses through zero is proportional to $N$.
+Because the slope increases with increasing $N$, it's fairly obvious that the curve for the left hand side will cross the curve for the right hand side at higher values of $B^*$ as $N$ increases, in agreement with our conclusions above.
+In the limit $N \rightarrow \infty$ the left hand side becomes a vertical line at $B^* = \avg{V}$, indicating that as $N$ increases, our bid approaches $\avg{V}$.
+
+Each side of Eq.~(\ref{eq:equation}) can be plotted to get intuition.
+In Figure~\ref{fig:gaussian} we plot the left and right hand sides of the equation for the case where $P_A$ is Gaussian.
+Indeed, we see that the solution for $B^*$ increases as $N$ increases.
+I also checked the cases of uniform, exponential, and bimodal Gaussian distributions, finding that $B^*$ increases as $N$ increases in all cases.
+Crucially, in each of those cases, I set $\avg{V}$ equal to the mean of $P_A$.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{figure_1_combined_vertical.pdf}
+  \caption{(a) Graphs of Eq.~(\ref{eq:equation}) in the case where $P_A$ is a Gaussian distribution with mean 10 and standard deviation 2, and where $\avg{V}=10$. Curves are drawn for $N=10$ and $N=20$. (b) Zoom in on the region where the curves cross.}
+  \label{fig:gaussian}
+\end{figure}
+
+\section{Bonus - unexpected behavior}
+
+As I was playing around with numerical/graphical solutions, I found one with surprising behavior.
+Consider the case where the adversaries' bidding $P_A$ is a mixture of two Gaussians, and where $\avg{V}$ (the mean of my perception of the product's value), is \emph{not} equal to the mean of $P_A$.
+Such a case is illustrated in Figure~\ref{fig:mixture}.
+There, $P_A$ is an equal mixture of two Gaussians with means 10 and 20, each having a standard deviation of 2, and $\avg{V} = 18$.
+As shown in the figure, the curves for the left side can cross the curve for the right side multiple times.
+For example, the curve for 17 adversaries (green in Fig.~\ref{fig:mixture}) crosses the black line for three different bid values.
+Of course, we're looking at a graphical solution to Eq.~(\ref{eq:equation}) which is finding extrema of $\avg{E}$, not necessarily maxima, so one or more of those crossings could be a local minimum.
+We'd have to evaluate $\avg{E}$ at each candidate solution to be sure.
+
+What's the most interesting to me though is that there is a sort of abrupt increase in $B^*$ with increasing $N$.
+Comparing the $N=15$ (blue) and $N=23$ (red) curves, we see that the optimal bid goes from 14.5 to 17.5 with little or no weight in the middle.
+This makes some sense intuitively.
+If the adversaries' bids are bimodal, then once we've out-bid the lower clump of adversarial bids, there's no benefit to increasing our bid until we overcome the higher clump.
+I suppose what the plot is telling us is that with a smaller number of adversaries, the improvement in our earnings when outbidding the higher clump is just not high enough to justify the higher bid, because we have a high enough probability to win by just outbidding the lower clump.
+But then with more adversaries we have to outbid the higher clump as well because the probability to win by just outbidding the lower clump is too low.
+
+It remains the case that as $N \rightarrow \infty$ the optimal bid approaches $\avg{V}$.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{figure_3.pdf}
+  \caption{Graph of the left and right sides of Eq.~(\ref{eq:equation}). Here $P_A$ is an equal mixture of two Gaussians with means 10 and 20, and each with standard deviation 2, and $\avg{V} = 18$.}
+  \label{fig:mixture}
+\end{figure}
+
+\end{document}
